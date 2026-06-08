@@ -71,7 +71,7 @@ else:
 feat_names = X_train.columns.tolist()
 
 # ── Training & Logging ────────────────────────────────────────────────────────
-# Catatan: TIDAK memanggil mlflow.start_run() karena sudah dikelola MLflow Project
+# MLflow run dikelola otomatis oleh MLflow Project
 
 params = {
     "n_estimators":      args.n_estimators,
@@ -79,21 +79,20 @@ params = {
     "min_samples_split": args.min_samples_split,
 }
 
-model  = RandomForestClassifier(**params, random_state=42, n_jobs=-1)
+model = RandomForestClassifier(**params, random_state=42, n_jobs=-1)
 model.fit(X_train, y_train)
+
 y_pred = model.predict(X_test)
 
 metrics = {
     "accuracy":           accuracy_score(y_test, y_pred),
     "precision_weighted": precision_score(y_test, y_pred, average="weighted", zero_division=0),
-    "recall_weighted":    recall_score(y_test, y_pred,    average="weighted", zero_division=0),
-    "f1_weighted":        f1_score(y_test, y_pred,        average="weighted", zero_division=0),
-    "f1_macro":           f1_score(y_test, y_pred,        average="macro",    zero_division=0),
-    "precision_macro":    precision_score(y_test, y_pred, average="macro",    zero_division=0),
-    "recall_macro":       recall_score(y_test, y_pred,    average="macro",    zero_division=0),
+    "recall_weighted":    recall_score(y_test, y_pred, average="weighted", zero_division=0),
+    "f1_weighted":        f1_score(y_test, y_pred, average="weighted", zero_division=0),
+    "f1_macro":           f1_score(y_test, y_pred, average="macro", zero_division=0),
+    "precision_macro":    precision_score(y_test, y_pred, average="macro", zero_division=0),
+    "recall_macro":       recall_score(y_test, y_pred, average="macro", zero_division=0),
 }
-
-mlflow.start_run()
 
 mlflow.log_params(params)
 mlflow.log_metrics(metrics)
@@ -138,4 +137,3 @@ print(f"[CI] Accuracy   : {metrics['accuracy']:.4f}")
 print(f"[CI] F1 Weighted: {metrics['f1_weighted']:.4f}")
 print("[CI] Semua artefak berhasil di-log.")
 
-mlflow.end_run()
