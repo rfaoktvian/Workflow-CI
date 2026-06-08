@@ -15,6 +15,8 @@ on:
 jobs:
   train:
     runs-on: ubuntu-latest
+    permissions: 
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -39,7 +41,7 @@ jobs:
           MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
           MLFLOW_TRACKING_URI: https://dagshub.com/${{ secrets.DAGSHUB_USERNAME }}/${{ secrets.DAGSHUB_REPO }}.mlflow
         run: cd MLProject && python modelling.py --n_estimators 200 --max_depth 15 --min_samples_split 5
-        
+
       - name: Save artifacts to repository
         run: |
           mkdir -p artifacts
