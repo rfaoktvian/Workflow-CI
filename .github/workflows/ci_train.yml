@@ -37,8 +37,9 @@ jobs:
           DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
           MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
           MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
-        run: mlflow run MLProject --env-manager=local -P n_estimators=200 -P max_depth=15 -P min_samples_split=5
-
+          MLFLOW_TRACKING_URI: https://dagshub.com/${{ secrets.DAGSHUB_USERNAME }}/${{ secrets.DAGSHUB_REPO }}.mlflow
+        run: cd MLProject && python modelling.py --n_estimators 200 --max_depth 15 --min_samples_split 5
+        
       - name: Save artifacts to repository
         run: |
           mkdir -p artifacts

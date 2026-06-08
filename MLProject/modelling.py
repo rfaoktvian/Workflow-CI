@@ -34,19 +34,15 @@ DAGSHUB_USERNAME = os.environ.get("DAGSHUB_USERNAME", "rfaoktvian")
 DAGSHUB_REPO     = os.environ.get("DAGSHUB_REPO",     "Workflow-CI")
 DAGSHUB_TOKEN    = os.environ.get("DAGSHUB_TOKEN",    "")
 
-# Set credentials SEBELUM set_tracking_uri
 os.environ["MLFLOW_TRACKING_USERNAME"] = DAGSHUB_USERNAME
 os.environ["MLFLOW_TRACKING_PASSWORD"] = DAGSHUB_TOKEN
 
-TRACKING_URI = f"https://dagshub.com/{DAGSHUB_USERNAME}/{DAGSHUB_REPO}.mlflow"
+TRACKING_URI = os.environ.get(
+    "MLFLOW_TRACKING_URI",
+    f"https://dagshub.com/{DAGSHUB_USERNAME}/{DAGSHUB_REPO}.mlflow"
+)
 mlflow.set_tracking_uri(TRACKING_URI)
-
-# Paksa MLflow client pakai credentials yang sudah di-set
-import mlflow.tracking
-client = mlflow.tracking.MlflowClient(tracking_uri=TRACKING_URI)
-
 mlflow.set_experiment("Heart-Disease-CI")
-
 # ── Preprocessing ─────────────────────────────────────────────────────────────
 df = pd.read_csv("heart_preprocessed.csv").drop_duplicates().reset_index(drop=True)
 
@@ -97,9 +93,7 @@ metrics = {
     "recall_macro":       recall_score(y_test, y_pred,    average="macro",    zero_division=0),
 }
 
-active_run = mlflow.active_run()
-if active_run is None:
-    mlflow.start_run()
+mlflow.start_run()
 
 mlflow.log_params(params)
 mlflow.log_metrics(metrics)
@@ -143,3 +137,5 @@ mlflow.log_artifact("feature_names.json", "metadata")
 print(f"[CI] Accuracy   : {metrics['accuracy']:.4f}")
 print(f"[CI] F1 Weighted: {metrics['f1_weighted']:.4f}")
 print("[CI] Semua artefak berhasil di-log.")
+
+mlflow.end_run()
