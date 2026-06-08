@@ -34,12 +34,17 @@ DAGSHUB_USERNAME = os.environ.get("DAGSHUB_USERNAME", "rfaoktvian")
 DAGSHUB_REPO     = os.environ.get("DAGSHUB_REPO",     "Workflow-CI")
 DAGSHUB_TOKEN    = os.environ.get("DAGSHUB_TOKEN",    "")
 
+# Set credentials SEBELUM set_tracking_uri
 os.environ["MLFLOW_TRACKING_USERNAME"] = DAGSHUB_USERNAME
 os.environ["MLFLOW_TRACKING_PASSWORD"] = DAGSHUB_TOKEN
 
-mlflow.set_tracking_uri(
-    f"https://dagshub.com/{DAGSHUB_USERNAME}/{DAGSHUB_REPO}.mlflow"
-)
+TRACKING_URI = f"https://dagshub.com/{DAGSHUB_USERNAME}/{DAGSHUB_REPO}.mlflow"
+mlflow.set_tracking_uri(TRACKING_URI)
+
+# Paksa MLflow client pakai credentials yang sudah di-set
+import mlflow.tracking
+client = mlflow.tracking.MlflowClient(tracking_uri=TRACKING_URI)
+
 mlflow.set_experiment("Heart-Disease-CI")
 
 # ── Preprocessing ─────────────────────────────────────────────────────────────
@@ -91,6 +96,10 @@ metrics = {
     "precision_macro":    precision_score(y_test, y_pred, average="macro",    zero_division=0),
     "recall_macro":       recall_score(y_test, y_pred,    average="macro",    zero_division=0),
 }
+
+active_run = mlflow.active_run()
+if active_run is None:
+    mlflow.start_run()
 
 mlflow.log_params(params)
 mlflow.log_metrics(metrics)
