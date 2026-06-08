@@ -42,11 +42,8 @@ jobs:
           MLFLOW_TRACKING_URI: https://dagshub.com/${{ secrets.DAGSHUB_USERNAME }}/${{ secrets.DAGSHUB_REPO }}.mlflow
         run: |
           cd MLProject
-          mlflow run . --env-manager=local
-            -P n_estimators=200 \
-            -P max_depth=15 \
-            -P min_samples_split=5
-
+          mlflow run . --env-manager=local -P n_estimators=200 -P max_depth=15 -P min_samples_split=5
+          
       - name: Save artifacts to repository
         run: |
           mkdir -p artifacts
